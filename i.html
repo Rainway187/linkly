@@ -73,8 +73,11 @@
   </main>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const destination = params.get("url");
+    const params = new URLSearchParams(
+      window.location.search
+    );
+
+    let destination = params.get("url");
 
     const redirectScreen =
       document.getElementById("redirect-screen");
@@ -84,8 +87,14 @@
 
     if (destination) {
       try {
+        // Add HTTPS automatically if missing
+        if (!/^https?:\/\//i.test(destination)) {
+          destination = "https://" + destination;
+        }
+
         const target = new URL(destination);
 
+        // Only allow HTTP and HTTPS
         if (
           target.protocol === "https:" ||
           target.protocol === "http:"
@@ -98,13 +107,14 @@
           }, 1200);
 
         } else {
-          errorScreen.innerHTML =
-            "<h1>Invalid link</h1><p>Only HTTP and HTTPS links are supported.</p>";
+          throw new Error("Invalid protocol");
         }
 
-      } catch {
-        errorScreen.innerHTML =
-          "<h1>Invalid link</h1><p>Please check your destination URL.</p>";
+      } catch (error) {
+        errorScreen.innerHTML = `
+          <h1>Invalid link</h1>
+          <p>Please check your destination URL.</p>
+        `;
       }
     }
   </script>
