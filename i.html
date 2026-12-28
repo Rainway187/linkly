@@ -4,10 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+
   <title>Linkly</title>
 
-  <!-- Generic globe bookmark icon -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E🌐%3C/text%3E%3C/svg%3E">
+  <!-- Linkly custom bookmark icon -->
+  <link rel="icon" type="image/png" href="/linkly/IMG_4535.png">
+  <link rel="apple-touch-icon" href="/linkly/IMG_4535.png">
 
   <style>
     * {
@@ -90,12 +93,14 @@
 
     if (destination) {
       try {
+        // Automatically add HTTPS if missing
         if (!/^https?:\/\//i.test(destination)) {
           destination = "https://" + destination;
         }
 
         const target = new URL(destination);
 
+        // Only allow HTTP and HTTPS
         if (
           target.protocol === "https:" ||
           target.protocol === "http:"
@@ -103,6 +108,7 @@
           errorScreen.style.display = "none";
           redirectScreen.style.display = "flex";
 
+          // Fast redirect
           setTimeout(() => {
             window.location.replace(target.href);
           }, 150);
