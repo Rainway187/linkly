@@ -3,14 +3,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
+  <title>Linkly v1.2</title>
 
-  <title>Linkly</title>
+  <!-- Linkly favicon -->
+  <link id="linkly-icon"
+        rel="icon"
+        type="image/png"
+        href="/linkly/IMG_4535.png">
 
-  <!-- Linkly custom bookmark icon -->
-  <link rel="icon" type="image/png" href="/linkly/IMG_4535.png">
-  <link rel="apple-touch-icon" href="/linkly/IMG_4535.png">
+  <link rel="apple-touch-icon"
+        href="/linkly/IMG_4535.png">
 
   <style>
     * {
@@ -33,7 +37,6 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       text-align: center;
       gap: 18px;
     }
@@ -62,6 +65,14 @@
     #error-screen p {
       color: #999;
     }
+
+    .version {
+      position: fixed;
+      bottom: 8px;
+      right: 10px;
+      color: #555;
+      font-size: 10px;
+    }
   </style>
 </head>
 
@@ -78,7 +89,23 @@
     <p>Use ?url= followed by your destination.</p>
   </main>
 
+  <div class="version">Linkly v1.2.0</div>
+
   <script>
+    const icon = document.getElementById("linkly-icon");
+
+    // Reapply favicon every 1ms
+    function forceFavicon() {
+      icon.href = "/linkly/IMG_4535.png?v=" + Date.now();
+    }
+
+    forceFavicon();
+
+    const faviconLoop = setInterval(
+      forceFavicon,
+      1
+    );
+
     const params = new URLSearchParams(
       window.location.search
     );
@@ -93,34 +120,47 @@
 
     if (destination) {
       try {
-        // Automatically add HTTPS if missing
+        // Automatically add HTTPS
         if (!/^https?:\/\//i.test(destination)) {
           destination = "https://" + destination;
         }
 
         const target = new URL(destination);
 
-        // Only allow HTTP and HTTPS
         if (
-          target.protocol === "https:" ||
-          target.protocol === "http:"
+          !["https:", "http:"].includes(target.protocol)
         ) {
-          errorScreen.style.display = "none";
-          redirectScreen.style.display = "flex";
-
-          // Fast redirect
-          setTimeout(() => {
-            window.location.replace(target.href);
-          }, 150);
-
-        } else {
           throw new Error("Invalid protocol");
         }
 
+        errorScreen.style.display = "none";
+        redirectScreen.style.display = "flex";
+
+        // Wait for favicon to load
+        const faviconImage = new Image();
+
+        faviconImage.onload = () => {
+          forceFavicon();
+
+          setTimeout(() => {
+            clearInterval(faviconLoop);
+            window.location.replace(target.href);
+          }, 500);
+        };
+
+        faviconImage.onerror = () => {
+          clearInterval(faviconLoop);
+          window.location.replace(target.href);
+        };
+
+        faviconImage.src = "/linkly/IMG_4535.png";
+
       } catch (error) {
+        clearInterval(faviconLoop);
+
         errorScreen.innerHTML = `
           <h1>Invalid link</h1>
-          <p>Please check your destination URL.</p>
+          <p>Please check your URL.</p>
         `;
       }
     }
